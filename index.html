@@ -217,6 +217,16 @@ nav button svg{width:23px;height:23px}
 .install b{font-size:15px}.install .go{padding:10px 14px}
 
 .rtop{display:flex;justify-content:space-between;align-items:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .btn{padding:14px 10px;font-size:15px}
+details.fold>summary{list-style:none;cursor:pointer;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>summary:after{content:"›";font-size:22px;color:var(--lav);transition:transform .2s}details.fold[open]>summary:after{transform:rotate(90deg)}
+.back{background:var(--card2)!important;border:1px solid var(--line)!important;border-radius:999px;padding:9px 16px 9px 12px;color:#fff!important;font-size:15px}
+.sheettop{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px}.sheettop .back{margin:0}
+.goodbox{border-color:rgba(34,197,94,.35);background:linear-gradient(160deg,rgba(34,197,94,.10),var(--card) 70%)}
+.trust{display:flex;align-items:center;gap:14px;margin:4px 0 10px}.trust .tbadge{font-weight:900;font-size:15px;padding:8px 14px;border-radius:999px;color:#111}
+.trow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}
+.trow .tl{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none}.trow b{display:block;font-size:14px}.trow span{color:var(--lav2);font-size:13px;line-height:1.45}
+.brandchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.brandchips span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--lav2)}
 .iconbtn{background:var(--card2);border:1px solid var(--line);color:var(--lav2);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:12px;font-family:inherit}
 .facts{display:grid;gap:6px;margin-top:8px}
 .fact{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--lav2)}
@@ -277,29 +287,28 @@ details.fold summary{display:flex;flex-direction:column;gap:4px;position:relativ
       </svg>
       <h2>What's really in your food?</h2>
       <p>Scan any barcode for a score out of 10, every additive explained, and healthier swaps.</p>
-      <div class="feat"><span>🧪 Additives rated</span><span>🔄 Swaps</span><span>🥗 Diet score</span></div>
     </div>
     <div id="installCard" class="card install hidden"><div style="font-size:26px">📲</div><div style="flex:1"><b>Get the app</b><div class="note">Install SafeScan on your home screen – works offline too.</div></div><button class="go" onclick="installApp()">Install</button><button class="hdel" onclick="dismissInstall()" aria-label="Dismiss">×</button></div>
     <div id="addBanner" class="banner hidden" style="display:flex;align-items:center;gap:10px"><span style="flex:1">🥗 <b>Adding to your diet</b> – scan, upload a photo or type the barcode.</span><button class="chip" onclick="cancelAdd()">Cancel</button></div>
     <div style="text-align:center;margin:-4px 0 12px"><button id="scanPill" class="pill" onclick="if(!isUnlocked())showPaywall()"></button></div>
     <div class="stack" style="margin-bottom:14px">
-      <button class="btn btn-primary" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scan with camera</button>
-      <label class="btn btn-soft" for="fileIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Upload / take photo of barcode</label>
+      <button class="btn btn-primary" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scan a barcode</button>
+      <div class="duo"><label class="btn btn-soft" for="fileIn">🖼️ Upload photo</label><button class="btn btn-soft" onclick="toggleType()">⌨️ Type barcode</button></div>
       <input type="file" id="fileIn" accept="image/*" class="hidden">
     </div>
     <div id="scanMsg" class="banner hidden"></div>
-    <div class="card">
-      <div class="label">Type a barcode</div>
+    <div class="card hidden" id="typeCard">
+      <div class="label">Type the barcode number</div>
       <form class="row" id="manualForm">
         <input class="input" id="manual" inputmode="numeric" placeholder="e.g. 5000159484695" autocomplete="off">
         <button class="go" type="submit">Go</button>
       </form>
     </div>
-    <div class="card">
-      <div class="label">Try a demo product</div>
-      <div class="chips" id="demoChips"></div>
-      <p class="note" style="margin-top:10px">Demo items are made-up examples so you can see how scoring works offline.</p>
-    </div>
+    <details class="card fold">
+      <summary>✨ Try an example product</summary>
+      <div class="chips" id="demoChips" style="margin-top:12px"></div>
+      <p class="note" style="margin-top:10px">Made-up examples so you can see how scoring works.</p>
+    </details>
   </section>
 
   <!-- LOADING -->
@@ -410,7 +419,7 @@ details.fold summary{display:flex;flex-direction:column;gap:4px;position:relativ
   <button data-v="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 <div id="toast"></div>
-<div id="detail" class="modal" onclick="if(event.target===this)closeSheet()"><div class="sheet dsheet"><div class="grab"></div><div class="dbody"></div><button class="btn btn-soft" style="margin-top:16px" onclick="closeSheet()">Close</button></div></div>
+<div id="detail" class="modal" onclick="if(event.target===this)closeSheet()"><div class="sheet dsheet"><div class="grab"></div><div class="sheettop"><button class="back" onclick="closeSheet()">← Back</button></div><div class="dbody"></div><button class="btn btn-soft" style="margin-top:16px" onclick="closeSheet()">Done</button></div></div>
 
 <script src="config.js"></script>
 <script>
@@ -818,11 +827,11 @@ function renderResult(entry, fromHistory, backTo){
   const backLbl={history:"History",scan:"Scan another",swaps:"Swaps",diet:"My diet"}[back]||"Back";
   const inDiet=dietState().items.some(x=>x.code===entry.code);
   const S=settings();
-  if(!["overview","ingredients","more"].includes(RTAB)) RTAB="overview";
-  const tabs=[["overview","⭐ Overview"],["ingredients","🧪 Ingredients"],["more","💷 Prices & brand"]];
+  if(!["overview","ingredients","company"].includes(RTAB)) RTAB="overview";
+  const tabs=[["overview","⭐ Overview"],["ingredients","🧪 What's in it"],["company","🏢 Who makes it"]];
   const el=document.getElementById("v-result");
   el.innerHTML = `
-  <div class="rtop"><button class="back" onclick="show('${back}')">‹ ${backLbl}</button>
+  <div class="rtop"><button class="back" onclick="show('${back}')">← ${backLbl}</button>
     ${r.score!=null?`<button class="iconbtn" onclick="shareResult()" aria-label="Share">↗ Share</button>`:""}</div>
   <div class="card hero-res" style="--bc:${b.c}">
     <div class="prod">
@@ -851,8 +860,8 @@ function setRTab(k){ RTAB=k; document.querySelectorAll(".seg button").forEach(b=
 function drawPane(){
   const r=CUR, el=document.getElementById("rpane"); if(!el) return;
   if(RTAB==="ingredients") el.innerHTML=paneIngredients(r);
-  else if(RTAB==="more"){ el.innerHTML=`<div class="sublabel">💷 Prices</div>${panePrices(r)}<div class="sublabel">🌍 Brand &amp; ethics</div><div id="ethbox"><div class="spinner sm"></div></div>`; loadPrices(r); renderEthics(r,document.getElementById("ethbox")); }
-  else { el.innerHTML=paneBest(r)+paneHealth(r); const box=document.getElementById("sw-"+r.entry.code); if(box){ const c=swapCache(r.entry.code); if(c) drawSwaps(box,c); else loadSwaps(r.entry.code); } }
+  else if(RTAB==="company"){ el.innerHTML=`<div id="ethbox"><div class="spinner sm"></div></div>`; renderEthics(r,document.getElementById("ethbox")); }
+  else { el.innerHTML=paneBest(r)+paneHealth(r)+`<details class="card fold" ontoggle="if(this.open&&!this.dataset.l){this.dataset.l=1;loadPrices(CUR)}"><summary>💷 Prices &amp; where to buy</summary><div style="margin-top:10px">${panePrices(r)}</div></details>`; const box=document.getElementById("sw-"+r.entry.code); if(box){ const c=swapCache(r.entry.code); if(c) drawSwaps(box,c); else loadSwaps(r.entry.code); } }
 }
 // The one thing people want after a bad score: a better choice, right on the first screen
 function paneBest(r){
@@ -873,9 +882,18 @@ function paneHealth(r){
       return `<div class="nrow tap" onclick="openNut('${k}')"><div>${k}</div><div style="color:var(--muted)">${(+v).toFixed(1).replace(/\.0$/,"")} ${u}</div><div class="lv" style="background:${m[1]}">${m[0]}</div></div>`}).join("")}
   </div></div>`:""}`;
 }
+function goodStuff(r){
+  const out=[], seen=new Set();
+  r.ings.forEach((g,i)=>{ if(g.info&&g.info.rating==="g"&&g.info.good&&g.info.name!=="Water"&&!seen.has(g.info.name)){ seen.add(g.info.name); out.push(`<div class="item tap" onclick="openIng(${i})"><span class="dot" style="background:var(--green)"></span><div style="flex:1;min-width:0"><div class="t">${esc(g.info.name)}</div><div class="s" style="-webkit-line-clamp:unset;display:block">${esc(g.info.good)}</div></div><span class="chev">›</span></div>`); } });
+  r.adds.forEach((a,i)=>{ if(ADD_GOOD[a.code]&&a.d[1]==="g") out.push(`<div class="item tap" onclick="openAdd(${i})"><span class="dot" style="background:var(--green)"></span><div style="flex:1;min-width:0"><div class="t">${esc(a.d[0])}<em>${a.code.toUpperCase()}</em></div><div class="s" style="-webkit-line-clamp:unset;display:block">${esc(ADD_GOOD[a.code])}</div></div><span class="chev">›</span></div>`); });
+  const fib=r.p.nutriments&&+r.p.nutriments.fiber_100g, pro=r.p.nutriments&&+r.p.nutriments.proteins_100g;
+  if(fib>=6) out.unshift(`<div class="item"><span class="dot" style="background:var(--green)"></span><div style="flex:1"><div class="t">High in fibre<em>${fmt(fib)} g/100 g</em></div><div class="s">Good for digestion and keeps you full.</div></div></div>`);
+  if(pro>=12) out.unshift(`<div class="item"><span class="dot" style="background:var(--green)"></span><div style="flex:1"><div class="t">High in protein<em>${fmt(pro)} g/100 g</em></div><div class="s">Helps build and repair muscle and keeps you full.</div></div></div>`);
+  return `<div class="card goodbox"><div class="label">👍 The good stuff</div>${out.length?`<p class="hint">What this product does have going for it – tap for details</p>`+out.join(""):`<p class="note">Nothing in here stands out as good for you – it's mostly there for taste.</p>`}</div>`;
+}
 function paneIngredients(r){
-  return `<div class="card"><div class="label">🧪 Additives (${r.adds.length})</div>
-    ${r.adds.length?`<p class="hint">Tap one to see what it is, how much is safe and the risks</p>`+r.adds.map((a,i)=>{const t=TIER[a.d[1]];const reg=regNote(a.code);return `
+  return goodStuff(r)+`<div class="card"><div class="label">🧪 All additives (${r.adds.length})</div>
+    ${r.adds.length?`<p class="hint">Tap one to see the upside, the downside and how much is safe</p>`+r.adds.map((a,i)=>{const t=TIER[a.d[1]];const reg=regNote(a.code);return `
       <div class="item tap" onclick="openAdd(${i})"><span class="dot" style="background:${t.c}"></span>
         <div style="flex:1;min-width:0"><div class="t">${esc(a.d[0])}<em>${a.code.toUpperCase()}</em></div>
         <div class="s">${a.bumped?`⬆ Could be ${Math.round(a.exp.pct)}% of your daily limit per ${a.exp.serving.src==="100g"?"100 g":"serving"}`:reg?esc(reg):esc(a.d[2])}</div></div>
@@ -990,6 +1008,74 @@ const FUNC_DESC={
  "Salt substitute":"It's used to reduce sodium.",
  "Additive":"It's an approved food additive."
 };
+
+/* ================= THE UPSIDE (why it's used / any benefit) ================= */
+const FUNC_GOOD={
+ "Colour":"Makes food look brighter or more consistent. Honest answer: no health benefit – it's for looks.",
+ "Colour / mineral":"Gives a white colour and adds a little calcium.",
+ "Preservative":"Stops mould and harmful bacteria growing, so food stays safe for longer and less gets thrown away.",
+ "Antioxidant":"Stops fats going rancid and colours fading, so food stays fresh and tastes right.",
+ "Emulsifier":"Keeps oil and water mixed, so the texture stays smooth and doesn't separate.",
+ "Thickener":"Gives a thicker, creamier texture – many thickeners come from plants or seaweed.",
+ "Gelling agent":"Lets foods set without needing gelatine.",
+ "Stabiliser":"Keeps texture the same from the first bite to the last.",
+ "Sweetener":"Sweet taste with little or no sugar – better for your teeth and blood sugar than sugar itself.",
+ "Flavour enhancer":"Boosts savoury flavour, so less salt is needed for the same taste.",
+ "Acid":"Adds a fresh, tangy taste and helps keep food safe.",
+ "Acidity regulator":"Keeps taste and texture consistent and helps food keep safely.",
+ "Raising agent":"Makes cakes and bread light and fluffy.",
+ "Anti-caking":"Stops powders and salt clumping.",
+ "Humectant":"Keeps food soft and moist so it doesn't go stale as fast.",
+ "Glazing agent":"Gives a shiny finish and can stop sweets sticking together.",
+ "Firming agent":"Keeps tinned fruit and veg firm – often adds a little calcium too.",
+ "Bulking agent":"Adds volume with fewer calories than sugar.",
+ "Gas":"Just the fizz in fizzy drinks.",
+ "Packaging gas":"Keeps food fresh in the pack without needing preservatives.",
+ "Anti-foaming":"Stops foam forming during cooking, so food cooks evenly.",
+ "Flour treatment":"Makes bread rise better and stay soft.",
+ "Salt substitute":"Lets food taste salty with less sodium – good for blood pressure.",
+ "Additive":"Approved as safe for its job in food."
+};
+// additives with a real nutritional or natural upside (shown in "The good stuff")
+const ADD_GOOD={
+ e100:"Natural colour from turmeric.",
+ e101:"It's vitamin B2, which helps your body release energy from food.",
+ e140:"Natural green colour from plants (chlorophyll).",e141:"Green colour made from plant chlorophyll.",
+ e160a:"Beta-carotene – your body turns it into vitamin A, which helps your eyes and immune system.",
+ e160c:"Natural colour from paprika.",e162:"Natural colour from beetroot.",
+ e163:"Natural colour from berries and red cabbage – the same antioxidants found in fruit.",
+ e170:"Calcium carbonate – adds calcium for bones and teeth.",
+ e260:"Vinegar acid – the same thing that's in vinegar.",
+ e270:"Made by fermentation, like the tang in yoghurt.",
+ e290:"Just carbon dioxide – the bubbles.",
+ e296:"Malic acid is found naturally in apples.",
+ e300:"It's vitamin C – also stops food going brown.",e301:"A form of vitamin C.",e302:"A form of vitamin C that also adds calcium.",
+ e306:"Vitamin E – an antioxidant your body needs.",e307:"Vitamin E.",e308:"Vitamin E.",e309:"Vitamin E.",
+ e322:"Lecithin – natural, usually from sunflower or soya, and a source of choline.",
+ e330:"Citric acid – the same acid found naturally in lemons and oranges.",
+ e341:"Calcium phosphate – adds calcium.",e392:"Natural antioxidant from rosemary – used instead of synthetic ones.",
+ e406:"Agar – a natural fibre from seaweed, a vegan alternative to gelatine.",
+ e410:"A natural fibre from carob seeds.",e412:"Guar gum – a soluble fibre from guar beans that can help keep blood sugar steadier.",
+ e414:"Gum arabic – a natural fibre that feeds good gut bacteria.",e415:"A fibre-like gum that makes gluten-free baking possible.",
+ e440:"Pectin – a soluble fibre from fruit, the same thing that sets jam.",
+ e460:"Cellulose – plant fibre.",e500:"Baking soda – makes bakes rise.",e509:"Adds calcium and keeps veg firm.",
+ e941:"Nitrogen – the main gas in the air you breathe; keeps food fresh.",e948:"Oxygen – keeps food fresh in the pack.",
+ e960:"Zero-calorie sweetener from the stevia plant.",e967:"Xylitol doesn't cause tooth decay – in sugar-free gum it can help protect teeth."
+};
+const ADD_WHY={ // the real reason some "worse" additives are used
+ e250:"Stops deadly botulism bacteria growing in cured meat – the main reason it's used, not just colour.",
+ e251:"Stops harmful bacteria growing in cured meat.",e252:"Stops harmful bacteria growing in cured meat.",
+ e211:"Stops mould and yeast in acidic drinks and sauces.",e210:"Stops mould and yeast in acidic foods.",
+ e220:"Stops wine and dried fruit spoiling and going brown.",e223:"Stops spoiling and browning.",e224:"Stops spoiling and browning.",
+ e200:"Stops mould – one of the gentlest preservatives.",e202:"Stops mould – one of the gentlest preservatives.",
+ e621:"Boosts savoury taste so less salt is needed – MSG has about a third of the sodium of table salt.",
+ e471:"Keeps bread and cakes soft for longer, so they go stale more slowly.",
+ e407:"Comes from seaweed – keeps plant milks and desserts smooth.",
+ e420:"Fewer calories than sugar and doesn't cause tooth decay.",e950:"No sugar or calories – kinder to teeth than sugar.",
+ e951:"No sugar and almost no calories – kinder to teeth than sugar.",e955:"No sugar or calories – kinder to teeth than sugar.",
+ e150a:"Gives a consistent brown colour.",e150d:"Gives the brown colour in colas."
+};
+function addUpside(a){ return ADD_GOOD[a.code]||ADD_WHY[a.code]||FUNC_GOOD[a.d[2]]||FUNC_GOOD.Additive; }
 const TIER_MEAN={g:"No meaningful concern at the levels used in food.",y:"Safe for most people at normal intakes, but worth limiting for some groups.",a:"Some concerns – a warning label, possible over-exposure, or signals from studies.",r:"High concern – banned in the EU or flagged by regulators as a health concern."};
 const UP={g:"y",y:"a",a:"r",r:"r"};
 
@@ -1057,7 +1143,47 @@ const ING_INFO=[
  [/gelatine|gelatin/,"Gelatine","g","A protein made from animal collagen, used to set foods.","No set limit.","Not suitable for vegetarians or vegans."],
  [/fibre|fiber|inulin/,"Added fibre","g","Fibre such as inulin, added to boost fibre content.","Adults should aim for 30 g of fibre a day.","Large amounts of inulin can cause wind or bloating."],
 ];
-function ingInfo(t){ const s=String(t).toLowerCase(); for(const x of ING_INFO) if(x[0].test(s)) return {name:x[1],rating:x[2],what:x[3],much:x[4],risks:x[5]}; return null; }
+const ING_UP={
+ "Whole grain":"Fibre, B vitamins and minerals – linked with lower risk of heart disease and type 2 diabetes.",
+ "Oats":"Beta-glucan fibre helps lower cholesterol and keeps you full for longer.",
+ "Wheat flour":"Energy, and UK flour is fortified with calcium, iron and B vitamins.",
+ "Sugar syrup":"Quick energy and sweetness – but nothing else your body needs.",
+ "Added sugar":"Quick energy and taste – but no vitamins, minerals or fibre.",
+ "Palm oil":"A stable oil that doesn't need hydrogenating, so no trans fats.",
+ "Olive oil":"Healthy monounsaturated fats and antioxidants – part of the Mediterranean diet.",
+ "Rapeseed oil":"Low in saturated fat with some plant omega-3.",
+ "Vegetable oil":"Mostly unsaturated fats, which are better for your heart than saturated fat.",
+ "Butter / cream":"Natural dairy fat with some vitamin A – fine in small amounts.",
+ "Cheese":"Protein and calcium for muscles, bones and teeth.",
+ "Milk / dairy":"Protein, calcium and iodine – good for bones, teeth and growth.",
+ "Egg":"High-quality protein plus vitamin D and B12.",
+ "Salt":"Brings out flavour and helps keep food safe – but most of us already eat too much.",
+ "Potato":"Energy, potassium and vitamin C – the skins add fibre.",
+ "Tomato":"Vitamin C and lycopene, an antioxidant (cooked tomato gives you more of it).",
+ "Cocoa / chocolate":"Cocoa has flavanols and iron – darker chocolate has more of them.",
+ "Processed meat":"Protein and iron – but processed meat is best kept occasional.",
+ "Pork":"Protein, zinc and B vitamins.",
+ "Poultry":"Lean, filling protein.",
+ "Red meat":"Protein, iron, zinc and vitamin B12.",
+ "Fish":"Protein, and oily fish gives omega-3 for your heart and brain.",
+ "Rice":"Easy energy – brown rice adds fibre.",
+ "Maize (corn)":"Energy and some fibre; naturally gluten-free.",
+ "Soya":"Complete plant protein and fibre.",
+ "Nuts":"Healthy fats, protein, fibre and vitamin E – a small handful a day is linked to better heart health.",
+ "Beans & pulses":"Fibre and plant protein, and they count towards your 5 a day.",
+ "Water":"Just water – no downside.",
+ "Yeast":"Makes bread rise and adds savoury flavour; yeast extract adds B vitamins.",
+ "Starch":"Thickens food and gives energy.",
+ "Flavourings":"Gives taste – usually in tiny amounts.",
+ "Vinegar":"Adds tang and helps preserve food naturally.",
+ "Fruit juice":"Vitamins like vitamin C – but without the fibre of whole fruit.",
+ "Fruit":"Vitamins, fibre and antioxidants – counts towards your 5 a day.",
+ "Vegetables":"Vitamins, minerals and fibre – counts towards your 5 a day.",
+ "Herbs & spices":"Flavour without salt, sugar or fat.",
+ "Gelatine":"Protein from collagen that sets foods without additives.",
+ "Added fibre":"Fibre for healthy digestion – most people don't get enough."
+};
+function ingInfo(t){ const s=String(t).toLowerCase(); for(const x of ING_INFO) if(x[0].test(s)) return {name:x[1],rating:x[2],what:x[3],much:x[4],risks:x[5],good:ING_UP[x[1]]||""}; return null; }
 const ING_RATE={g:["Good","var(--green)"],y:["Fine in moderation","var(--yellow)"],a:["Limit","var(--amber)"],r:["Avoid often","var(--red)"]};
 
 const NUT_INFO={
@@ -1071,8 +1197,12 @@ const NUT_INFO={
 
 /* ================= DETAIL SHEET ================= */
 let CUR=null;
-function sheet(html){ const m=document.getElementById("detail"); m.querySelector(".dbody").innerHTML=html; m.classList.add("on"); m.querySelector(".sheet").scrollTop=0; }
-function closeSheet(){ document.getElementById("detail").classList.remove("on"); }
+let SHEET_OPEN=false;
+function sheet(html){ const m=document.getElementById("detail"); m.querySelector(".dbody").innerHTML=html; m.classList.add("on"); m.querySelector(".sheet").scrollTop=0;
+  if(!SHEET_OPEN){ SHEET_OPEN=true; try{ history.pushState({sheet:1,v:CURVIEW},""); }catch(e){} } }
+function closeSheet(silent){ const m=document.getElementById("detail"); if(!m.classList.contains("on")){ SHEET_OPEN=false; return; }
+  m.classList.remove("on"); const was=SHEET_OPEN; SHEET_OPEN=false;
+  if(was&&!silent&&history.state&&history.state.sheet){ SKIP_POP=true; history.back(); } }
 function dsec(icon,title,body){ return `<div class="dsec"><div class="dh"><span>${icon}</span>${title}</div><div class="dp">${body}</div></div>`; }
 function openAdd(i){
   const a=CUR.adds[i], t=TIER[a.d[1]], e=a.exp, bw=bodyWeight();
@@ -1089,7 +1219,8 @@ function openAdd(i){
    ${dsec("⚖️","How bad is it?",`<b>${t.n}.</b> ${TIER_MEAN[a.d[1]]}`)}
    ${dsec("📏","How much is safe",how)}
    ${dsec("🧪","In this product",inprod)}
-   ${dsec("⚠️","Suspected risks",esc(a.d[3]))}
+   ${dsec("👍","The upside",esc(addUpside(a)))}
+   ${dsec("👎","The downside",esc(a.d[3]))}
    ${worldRules(a.code)}
    <p class="foot">Limits are approximate EFSA/JECFA values and may change as research is updated. Information only, not medical advice.</p>`);
 }
@@ -1100,8 +1231,9 @@ function openIng(i){
   sheet(`<div class="dtop"><span class="bigdot" style="background:${r[1]}"></span><div><div class="dname">${esc(g.text)}</div><div class="dsub">${esc(info.name)}${g.pct?` · about ${Math.round(g.pct)}% of this product`:""}</div></div></div>
    <div class="dpill" style="background:${r[1]}">${r[0]}</div>
    ${dsec("🔬","What it is",esc(info.what))}
+   ${info.good?dsec("👍","The upside",esc(info.good)):""}
    ${dsec("📏","How much to have",esc(info.much))}
-   ${dsec("⚠️","Suspected risks",esc(info.risks))}
+   ${dsec("👎","The downside",esc(info.risks))}
    <p class="foot">Guidelines from the NHS and UK Eatwell Guide. Information only, not medical advice.</p>`);
 }
 function openNut(k){
@@ -1436,6 +1568,7 @@ function renderSwaps(){
   getHistory().forEach(h=>{ if(h.score!=null&&h.score<5&&(h.entry.product_type||"food")==="food"&&!seen.has(h.entry.code)){ seen.add(h.entry.code); scans.push(h.entry.code); } });
   const tips=(r.issues||[]);
   el.innerHTML=`
+  <button class="back" onclick="show('diet')">← My diet</button>
   <div class="ptitle"><h2>Swaps</h2><p>Healthier alternatives for your diet and your scans, plus ways to fix what's off balance.</p></div>
   <div class="label" style="margin:4px 4px 10px">🥗 Swaps for your diet</div>
   ${d.items.length? (dietCodes.length? dietCodes.map(c=>swapCard(c,why.get(c))).join("") : `<div class="card"><p class="note">Your diet products all look good – no swaps needed.</p></div>`)
@@ -1519,7 +1652,23 @@ const SRC={
  cerelac:["Public Eye & IBFAN report, 2024","https://www.business-humanrights.org/en/latest-news/nestl%C3%A9-adds-sugar-to-baby-food-sold-in-poorer-countries-ngo-report-alleges/"],
  doe:["US Supreme Court, Nestlé USA v. Doe, 2021","https://www.pbs.org/newshour/politics/supreme-court-backs-nestle-cargill-in-child-slave-labor-suit"],
  nkd:["Food Dive, 2025","https://www.fooddive.com/news/cheetos-doritos-nkd-no-artificial-dyes-pepsico/806541/"],
- kellanova:["Confectionery News, Dec 2025","https://www.confectionerynews.com/Article/2025/12/15/mars-completes-kellanova-acquisition-in-deal-set-to-reshape-snacking/"]
+ kellanova:["Confectionery News, Dec 2025","https://www.confectionerynews.com/Article/2025/12/15/mars-completes-kellanova-acquisition-in-deal-set-to-reshape-snacking/"],
+ wkk:["Food Ingredients First, 2025","https://www.foodingredientsfirst.com/news/ferrero-acquires-wk-kellogg-co.html"],
+ britvic:["BeverageDaily, Jan 2025","https://www.beveragedaily.com/Article/2025/01/17/carlsberg-completes-britvic-acquisition-creating-beer-and-soft-drink-giant/"],
+ grenade:["Daily Herald (AP)","https://www.dailyherald.com/?p=99251"],
+ kp:["KP Snacks","https://www.kpsnacks.com/brands/overview"],
+ choc24:["Chocolate Scorecard 2024 (via The Conversation)","https://theconversation.com/how-the-biggest-chocolate-makers-and-sellers-in-the-uk-fare-on-sustainability-226848"],
+ choc25:["Chocolate Scorecard 2025 (Mighty Earth)","https://mightyearth.org/article/the-scores-are-in-and-this-years-chocolate-villain-is/"],
+ chocCert:["Chocolate Scorecard (via Unseen UK)","https://www.unseenuk.org/is-your-chocolate-ethical/"],
+ chocChild:["Chocolate Scorecard 2024 (via The Grocer)","https://www.thegrocer.co.uk/supermarkets/tesco-and-mands-catch-heat-for-failing-to-disclose-cocoa-supply-chains-data/689667.article"],
+ ran24:["Rainforest Action Network, Keep Forests Standing 2024","https://www.ran.org/the-understory/global-consumer-brands-lag-on-deforestation-human-rights-protections-in-2024-keep-forests-standing-scorecard/"],
+ euMdlz:["Food Manufacture, May 2024","https://foodmanufacture.co.uk/Article/2024/05/30/Mondelez-fined-337.5m-for-regulations-breach"],
+ kinder:["Food Standards Agency, 2022","https://www.food.gov.uk/news-alerts/news/further-kinder-products-recalled-following-an-outbreak-of-salmonella"],
+ haribo:["FoodNavigator, Nov 2017","https://www.foodnavigator.com/Article/2017/11/03/Haribo-investigates-slavery-in-supply-chain"],
+ lactalis:["Food Safety News, Feb 2023","https://www.foodsafetynews.com/2023/02/lactalis-faces-criminal-charges-over-salmonella-outbreak-from-infant-formula"],
+ prime:["Center for Science in the Public Interest, 2023","https://www.cspinet.org/blog/logan-pauls-new-energy-drink-gets-wrong-kind-attention"],
+ cocoaCase:["Reuters, July 2025","https://www.yahoo.com/news/hershey-nestle-other-cocoa-companies-162007135.html"],
+ danoneB:["Danone press release, Nov 2025","https://www.danone.com/newsroom/press-releases/b-corp-full-certification.html"]
 };
 // [type, text, sourceKey]   type: c = concern, p = positive, i = info
 const COMPANIES={
@@ -1529,7 +1678,9 @@ const COMPANIES={
   ["c","Linked to 3% of branded plastic litter found in global clean-up audits.","plastic"],
   ["i","A US child-labour case over its cocoa supply chain was dismissed by the Supreme Court on jurisdiction grounds – not a ruling on the facts.","doe"],
   ["p","Ranked in the top 10 of 30 food companies for nutrition.","atniNews"],
-  ["p","Cited for a comprehensive deforestation policy.","forest"]]},
+  ["p","Cited for a comprehensive deforestation policy.","forest"],
+  ["p","Rated 'leading' on child-labour policy and practice in the 2024 Chocolate Scorecard.","chocChild"],
+  ["i","A US lawsuit by former child cocoa workers against Nestlé, Mars, Mondelēz, Hershey and others was thrown out – upheld on appeal in July 2025 because they couldn't link specific farms to the companies. That isn't a ruling that no child labour happened.","cocoaCase"]]},
  pepsico:{name:"PepsiCo",items:[
   ["c","Linked to 5% of branded plastic litter found in global clean-up audits – the 2nd highest.","plastic"],
   ["p","Ranked in the top 10 of 30 food companies for nutrition.","atniNews"],
@@ -1538,6 +1689,7 @@ const COMPANIES={
   ["c","Linked to 11% of branded plastic litter found in global clean-up audits – the highest of any company.","plastic"]]},
  danone:{name:"Danone",items:[
   ["p","Ranked 1st of 30 food companies for nutrition (up from 4th).","atniNews"],
+  ["p","Became a certified B Corp worldwide in Nov 2025 – over 200 Danone companies in 60+ countries passed independent checks on workers, community and environment.","danoneB"],
   ["c","Baby-milk marketing: scored in the 20–33% band for following the WHO marketing code – no company fully complied.","bms"],
   ["c","Linked to 3% of branded plastic litter found in global clean-up audits.","plastic"]]},
  unilever:{name:"Unilever",items:[
@@ -1545,10 +1697,37 @@ const COMPANIES={
   ["p","Cited for a comprehensive deforestation policy.","forest"]]},
  mars:{name:"Mars, Inc.",items:[
   ["p","Cited for a comprehensive deforestation policy.","forest"],
-  ["i","Bought Kellanova (Pringles, Cheez-It, Pop-Tarts) – completed Dec 2025.","kellanova"]]},
+  ["p","Given 'green bean' status for credible deforestation-free cocoa policies in the 2025 Chocolate Scorecard.","choc25"],
+  ["i","A US lawsuit by former child cocoa workers against Nestlé, Mars, Mondelēz, Hershey and others was thrown out – upheld on appeal in July 2025 because they couldn't link specific farms to the companies. That isn't a ruling that no child labour happened.","cocoaCase"],
+  ["i","Bought Kellanova (Pringles, Cheez-It, Pop-Tarts) – completed Dec 2025.","kellanova"],
+  ["i","That means Kellogg's cereals sold outside North America (Coco Pops, Crunchy Nut, Special K, Frosties) are now Mars brands. In the US and Canada, Kellogg's cereals belong to Ferrero instead.","kellanova"]]},
  frieslandcampina:{name:"FrieslandCampina",items:[["p","Ranked 2nd of 30 food companies for nutrition, and scored highest (37%) on following the WHO baby-milk marketing code.","atniNews"]]},
  arla:{name:"Arla Foods",items:[["p","Ranked 3rd of 30 food companies for nutrition.","atniNews"]]},
- lactalis:{name:"Lactalis",items:[["c","Baby-milk marketing: scored 0% for following the WHO marketing code.","bms"]]},
+ lactalis:{name:"Lactalis",items:[["c","Baby-milk marketing: scored 0% for following the WHO marketing code.","bms"],
+  ["c","2017: salmonella in baby milk from its Craon factory made 41 babies ill (at least 18 went to hospital) and over 7,000 tonnes were recalled. Lactalis was criminally charged in France in 2023.","lactalis"]]},
+ mondelez:{name:"Mondelēz International",items:[
+  ["c","Fined €337.5m by the European Commission in 2024 for illegally restricting cross-border sales of chocolate, biscuits and coffee in the EU to keep prices higher.","euMdlz"],
+  ["c","Rated orange ('needs improvement') in the 2024 Chocolate Scorecard, then didn't take part in the 2025 one.","choc25"],
+  ["c","Among the lowest-ranked brands on deforestation and human rights in the 2024 Keep Forests Standing scorecard.","ran24"],
+  ["i","A US lawsuit by former child cocoa workers against Nestlé, Mars, Mondelēz, Hershey and others was thrown out – upheld on appeal in July 2025 because they couldn't link specific farms to the companies. That isn't a ruling that no child labour happened.","cocoaCase"],["i","Bought a majority stake in UK protein-bar brand Grenade in 2021 – its first UK buy since Cadbury in 2010.","grenade"]]},
+ ferrero:{name:"Ferrero",items:[
+  ["c","2022: Kinder products from its factory in Arlon, Belgium were recalled across the UK and Europe after a salmonella outbreak – many cases were young children.","kinder"],
+  ["c","Among the lowest-ranked brands on deforestation and human rights in the 2024 Keep Forests Standing scorecard.","ran24"],
+  ["p","Its cocoa is close to 100% certified by Rainforest Alliance or Fairtrade.","chocCert"],
+  ["p","Given 'green bean' status for deforestation-free cocoa policies in the 2025 Chocolate Scorecard.","choc25"],["i","Bought WK Kellogg Co (Kellogg's cereals in the US, Canada and the Caribbean) – completed in 2025.","wkk"]]},
+ carlsberg:{name:"Carlsberg Group",items:[["i","Bought Britvic (Robinsons, Tango, J2O) for £3.3bn in Jan 2025. Britvic also makes Pepsi MAX and 7UP in the UK under licence from PepsiCo.","britvic"]]},
+ hershey:{name:"The Hershey Company",items:[
+  ["p","Rated 'leading' on child-labour policy and practice in the 2024 Chocolate Scorecard.","chocChild"],
+  ["p","Its cocoa is close to 100% certified by Rainforest Alliance or Fairtrade.","chocCert"],
+  ["i","A US lawsuit by former child cocoa workers against Nestlé, Mars, Mondelēz, Hershey and others was thrown out – upheld on appeal in July 2025 because they couldn't link specific farms to the companies. That isn't a ruling that no child labour happened.","cocoaCase"]]},
+ lindt:{name:"Lindt & Sprüngli",items:[
+  ["c","Rated orange ('needs improvement') in the 2024 Chocolate Scorecard.","choc24"],
+  ["p","Given 'green bean' status for deforestation-free cocoa policies in the 2025 Chocolate Scorecard.","choc25"]]},
+ haribo:{name:"Haribo",items:[
+  ["c","2017: a German TV documentary found workers on Brazilian farms supplying carnauba wax (the coating that makes the sweets shiny) living in conditions described as modern slavery. Haribo said it was shocked and launched an audit of its suppliers.","haribo"]]},
+ congo:{name:"Congo Brands (Prime)",items:[
+  ["c","US Prime Energy has 200 mg of caffeine per can – twice the recommended daily maximum for 12–18-year-olds. A US senator asked the FDA to investigate in 2023, and some UK schools banned Prime drinks.","prime"]]},
+ intersnack:{name:"Intersnack Group",items:[["i","Owns KP Snacks, the UK's second-biggest snack maker (Hula Hoops, McCoy's, Skips, Pom-Bear, Tyrrells).","kp"]]},
 };
 // brand → parent (our list; may be out of date – Wikidata is used for brands not listed)
 const BRANDS={
@@ -1563,9 +1742,50 @@ const BRANDS={
  ferrero:["ferrero","nutella","kinder","ferrero rocher","tic tac","thorntons","raffaello"],
  arla:["arla","lurpak","anchor","castello"],
  frieslandcampina:["frieslandcampina","friso","yazoo","campina"],
- lactalis:["lactalis","président","president","galbani","seriously","parmalat"]
+ lactalis:["lactalis","président","president","galbani","seriously","parmalat"],
+ intersnack:["kp","kp snacks","hula hoops","mccoy's","mccoys","skips","nik naks","pom-bear","pom-bär","pom bear","tyrrells","butterkist","discos","frisps","space raiders","wheat crunchies","phileas fogg","brannigans","roysters","chio","griffin's"],
+ carlsberg:["robinsons","tango","j2o","fruit shoot","britvic","r. white's","r whites","purdey's","london essence","carlsberg","tuborg","1664","somersby"],
+ bimbo:["takis","barcel","grupo bimbo","bimbo","new york bakery co","thomas'","sara lee"],
+ haribo:["haribo"],
+ redbull:["red bull","redbull"],
+ monster:["monster","monster energy","reign","relentless"],
+ congo:["prime","prime hydration","prime energy","alani nu","congo brands"],
+ suntory:["lucozade","ribena","suntory"],
+ agbarr:["irn-bru","irn bru","barr","rubicon","funkin","boost"],
+ nichols:["vimto"],
+ pladis:["mcvitie's","mcvities","jacob's","jacobs","go ahead","godiva","carr's","pladis","jaffa cakes"],
+ premier:["mr kipling","bisto","oxo","ambrosia","sharwood's","batchelors","angel delight","homepride","loyd grossman","paxo","cup a soup"],
+ abf:["twinings","ryvita","kingsmill","jordans","silver spoon","patak's","pataks","blue dragon","allinson's","dorset cereals"],
+ generalmills:["nature valley","old el paso","häagen-dazs","haagen-dazs","betty crocker","general mills","pillsbury"],
+ post:["weetabix","alpen","ready brek","weetos"],
+ lotus:["lotus","lotus biscoff","biscoff","nakd","trek"],
+ muller:["müller","muller","müllerlight","mullerlight","frijj","müller corner"],
+ warburtons:["warburtons"],
+ saputo:["cathedral city","clover","country life","saputo"],
+ perfetti:["chupa chups","mentos","airheads","fruittella","perfetti"],
+ hershey:["hershey's","hersheys","reese's","reeses","jolly rancher"],
+ lindt:["lindt","lindor","russell stover","ghirardelli"]
 };
-const PARENT_NAMES={kraftheinz:"Kraft Heinz",mondelez:"Mondelēz International",ferrero:"Ferrero"};
+// facts about each parent: country, type of owner
+const PARENT_INFO={
+ pepsico:["USA","listed","one of the world's two biggest food and drink companies"],nestle:["Switzerland","listed","the world's biggest food company"],
+ cocacola:["USA","listed","the world's biggest soft-drink company"],unilever:["UK","listed","a global consumer-goods giant"],
+ mondelez:["USA","listed","a global snacks giant"],mars:["USA","family","a family-owned global giant"],danone:["France","listed","a global dairy and water giant"],
+ kraftheinz:["USA","listed","a global food giant"],ferrero:["Italy","family","a family-owned confectionery giant"],
+ arla:["Denmark","coop","a co-operative owned by dairy farmers"],frieslandcampina:["Netherlands","coop","a co-operative owned by dairy farmers"],
+ lactalis:["France","family","the world's biggest dairy company, family-owned"],intersnack:["Germany","family","a family-owned snack group"],
+ carlsberg:["Denmark","listed","a global brewer, controlled by the Carlsberg Foundation"],bimbo:["Mexico","listed","the world's biggest bakery company"],
+ haribo:["Germany","family","an independent family-owned company"],redbull:["Austria","private","a privately owned company"],
+ monster:["USA","listed","an energy-drink company part-owned by Coca-Cola"],congo:["USA","private","a privately owned drinks company (Prime was co-founded by Logan Paul and KSI)"],
+ suntory:["Japan","listed","part of the Japanese drinks group Suntory"],agbarr:["UK","listed","a Scottish drinks company"],nichols:["UK","listed","a British drinks company"],
+ pladis:["Turkey","private","owned by Turkey's Yıldız Holding"],premier:["UK","listed","a British food company"],
+ abf:["UK","listed","a British group (also owns Primark), controlled by the Weston family"],generalmills:["USA","listed","a US food giant"],
+ post:["USA","listed","a US cereal company"],lotus:["Belgium","listed","a Belgian, family-controlled biscuit company"],
+ muller:["Germany","family","a family-owned dairy company"],warburtons:["UK","family","an independent family-owned British baker"],
+ saputo:["Canada","listed","a Canadian dairy company"],perfetti:["Netherlands / Italy","family","a family-owned sweets company"],
+ hershey:["USA","listed","a US chocolate company"],lindt:["Switzerland","listed","a Swiss chocolate company"]
+};
+const PARENT_NAMES={kraftheinz:"Kraft Heinz",mondelez:"Mondelēz International",ferrero:"Ferrero",intersnack:"Intersnack (KP Snacks)",carlsberg:"Carlsberg Britvic",bimbo:"Grupo Bimbo",haribo:"Haribo",redbull:"Red Bull GmbH",monster:"Monster Beverage",congo:"Congo Brands",suntory:"Suntory Beverage & Food",agbarr:"A.G. Barr",nichols:"Nichols plc",pladis:"pladis (Yıldız Holding)",premier:"Premier Foods",abf:"Associated British Foods",generalmills:"General Mills",post:"Post Holdings",lotus:"Lotus Bakeries",muller:"Müller",warburtons:"Warburtons",saputo:"Saputo",perfetti:"Perfetti Van Melle",hershey:"The Hershey Company",lindt:"Lindt & Sprüngli",nestle:"Nestlé",pepsico:"PepsiCo",cocacola:"The Coca-Cola Company",unilever:"Unilever",mars:"Mars, Inc.",danone:"Danone",arla:"Arla Foods",frieslandcampina:"FrieslandCampina",lactalis:"Lactalis"};
 function findParent(p){
   const hay=[p.brand_owner,p.brands].filter(Boolean).join(",").toLowerCase();
   if(!hay) return null;
@@ -1604,13 +1824,37 @@ async function renderEthics(r,el){
   const diet=ia.includes("en:vegan")?"Vegan":ia.includes("en:vegetarian")?"Vegetarian":ia.includes("en:non-vegan")&&ia.includes("en:non-vegetarian")?"Not vegetarian":null;
   const gs=String(p.environmental_score_grade||p.ecoscore_grade||"").toLowerCase();
   const gsOk=/^(a-plus|a|b|c|d|e|f)$/.test(gs), gsCol={"a-plus":"var(--green)",a:"var(--green)",b:"#84CC16",c:"var(--yellow)",d:"var(--amber)",e:"var(--red)",f:"var(--red)"}[gs];
-  const ownerBlock=(name,chain,src,url)=>`<div class="card"><div class="label">🏢 Who makes it</div>
-     <div class="owner">${chain.map((c,i)=>`<span class="${i===chain.length-1?"top":""}">${esc(c)}</span>`).join('<i>→</i>')}</div>
-     <p class="note" style="margin-top:8px">Ultimately owned by <b style="color:#fff">${esc(name)}</b>. <a class="srcl" href="${url}" target="_blank" rel="noopener">${esc(src)} ↗</a></p></div>`;
+  const ownerBlock=(name,chain,src,url,key,brand)=>{ const pi=key&&PARENT_INFO[key];
+     const nb=x=>String(x).toLowerCase().replace(/ and /g,"&").replace(/[^a-z0-9]/g,""); const seenB=new Set([nb(brand)]); const others=key?BRANDS[key].filter(b=>{ const n=nb(b); if(seenB.has(n)||b.length<3||/[äöüé]/.test(b)||b===key) return false; seenB.add(n); return true; }).slice(0,12):[];
+     const owner={family:"Family-owned",coop:"Farmer-owned co-operative",listed:"Stock-market listed",private:"Privately owned"}[pi&&pi[1]];
+     return `<div class="card"><div class="label">🏢 Who makes it</div>
+     <div class="owner">${(chain.length>1&&nb(chain[0])===nb(chain[chain.length-1])?chain.slice(-1):chain).map((c,i)=>`<span class="${i===chain.length-1?"top":""}">${esc(c)}</span>`).join('<i>→</i>')}</div>
+     <p class="note" style="margin-top:8px">Ultimately owned by <b style="color:#fff">${esc(name)}</b>${pi?` – ${esc(pi[2])}, based in ${esc(pi[0])}`:""}. <a class="srcl" href="${url}" target="_blank" rel="noopener">${esc(src)} ↗</a></p>
+     ${owner?`<div class="badges" style="margin-top:8px"><span class="badge">${owner}</span><span class="badge">🌍 ${esc(pi[0])}</span></div>`:""}
+     ${others.length?`<div class="hint" style="margin:12px 0 0">Other brands they own</div><div class="brandchips">${others.map(b=>`<span>${esc(b.replace(/(^|[\s-])\S/g,m=>m.toUpperCase()))}</span>`).join("")}</div>`:""}</div>`; };
+  const trustCard=(ownerName)=>{
+    const rows=[];
+    rows.push(ownerName?["var(--green)","Who's behind it",`You can see who owns it: ${ownerName}.`,2]:["var(--grey)","Who's behind it","We couldn't confirm who owns this brand.",null]);
+    if(company){ const c=company.items.filter(x=>x[0]==="c").length, g=company.items.filter(x=>x[0]==="p").length;
+      rows.push(c&&g?["var(--amber)","Company record",`Mixed – ${g} positive finding${g>1?"s":""} and ${c} concern${c>1?"s":""} (see below).`,1]
+        :c?["var(--red)","Company record",`${c} documented concern${c>1?"s":""} (see below).`,0]
+        :g?["var(--green)","Company record",`${g} positive finding${g>1?"s":""} and no documented concerns in our list.`,2]
+        :["var(--grey)","Company record","No rankings or findings in our database yet.",null]);
+    } else rows.push(["var(--grey)","Company record","No rankings or findings in our database yet.",null]);
+    rows.push(certs.length?["var(--green)","Certifications",certs.join(", ")+".",2]:["var(--grey)","Certifications","None listed on the pack.",null]);
+    const tr=!!(p.origins||p.manufacturing_places);
+    rows.push(tr?["var(--green)","Transparency","Says where it's made or where ingredients come from.",2]:["var(--yellow)","Transparency","Doesn't say where it's made or sourced.",1]);
+    if(gsOk) rows.push([gsCol,"Environment",`Green-Score ${gs==="a-plus"?"A+":gs.toUpperCase()}.`,/^(a-plus|a|b)$/.test(gs)?2:gs==="c"?1:0]);
+    const scored=rows.filter(x=>x[3]!=null), pts=scored.reduce((a,x)=>a+x[3],0), pct=scored.length?pts/(2*scored.length):0;
+    const ov=scored.length<3?["Not enough data","var(--grey)"]:pct>=.75?["High trust","var(--green)"]:pct>=.45?["Mixed","var(--amber)"]:["Low trust","var(--red)"];
+    return `<div class="card"><div class="label">🤝 Trust check</div>
+      <div class="trust"><span class="tbadge" style="background:${ov[1]}">${ov[0]}</span><span class="note">Based on documented facts and what's on the pack – not on the people who work there.</span></div>
+      ${rows.map(x=>`<div class="trow"><span class="tl" style="background:${x[0]}"></span><div><b>${x[1]}</b><span>${esc(x[2])}</span></div></div>`).join("")}</div>`;
+  };
   let ownerHTML="", company=null;
   if(demo) ownerHTML=`<div class="card"><div class="label">🏢 Who makes it</div><p class="note">This is a made-up demo product, so there's no company data.</p></div>`;
   else if(found){ company=COMPANIES[found.key]; const nm=(company&&company.name)||PARENT_NAMES[found.key]||found.key;
-    ownerHTML=ownerBlock(nm,[cap(found.brand),nm],"SafeScan brand list","https://github.com/akaskaok646/SafeScan"); }
+    ownerHTML=ownerBlock(nm,[cap(found.brand),nm],"SafeScan brand list","https://github.com/akaskaok646/SafeScan",found.key,found.brand); }
   const productHTML=`<div class="card"><div class="label">🌱 This product</div>
     ${gsOk?`<div class="nrow"><div>Environmental grade (Green-Score)</div><div></div><div class="lv" style="background:${gsCol}">${gs==="a-plus"?"A+":gs.toUpperCase()}</div></div>`:`<div class="nrow"><div>Environmental grade</div><div></div><div class="lv" style="background:var(--grey)">Unknown</div></div>`}
     ${palm?`<div class="nrow"><div>Palm oil</div><div></div><div class="lv" style="background:${palm[1]}">${palm[0].replace("Contains palm oil","Yes").replace("May contain palm oil","Maybe").replace("Palm-oil free","None")}</div></div>`:""}
@@ -1623,17 +1867,18 @@ async function renderEthics(r,el){
      ${company.items.filter(x=>x[0]==="c").map(x=>ethicsItem(...x)).join("")}${company.items.filter(x=>x[0]!=="c").map(x=>ethicsItem(...x)).join("")}</div>`
      :(!demo?`<div class="card"><div class="label">📋 Company record</div><p class="note">No documented findings in our database for this company yet. That doesn't mean there are none – we only show sourced facts.</p></div>`:"");
   const foot=`<p class="foot">Ethics info never changes the health score. Environmental grade, palm oil and certifications come from Open Food Facts; company facts are from the sources linked. Spot something wrong? <a href="https://github.com/akaskaok646/SafeScan/issues" target="_blank" rel="noopener">Tell us</a>.</p>`;
-  el.innerHTML=(ownerHTML||`<div class="card"><div class="label">🏢 Who makes it</div><p class="note" id="ownerLoading">Looking up the owner…</p></div>`)+compHTML()+productHTML+foot;
+  const ownerNm=found?((company&&company.name)||PARENT_NAMES[found.key]||found.key):null;
+  el.innerHTML=(demo?"":trustCard(ownerNm))+(ownerHTML||`<div class="card"><div class="label">🏢 Who makes it</div><p class="note" id="ownerLoading">Looking up the owner…</p></div>`)+compHTML()+productHTML+foot;
   if(!demo&&!found){
     const brand=String(p.brands||"").split(",")[0].replace(/^[a-z]{2}:/,"").trim();
     if(!brand){ const n=document.getElementById("ownerLoading"); if(n) n.textContent="The brand isn't listed for this product."; return; }
     try{
       const w=await wikidataOwner(brand);
-      if(RTAB!=="more"||CUR!==r) return;
+      if(RTAB!=="company"||CUR!==r) return;
       if(w&&w.chain.length){ const top=w.chain[w.chain.length-1];
         const key=Object.keys(COMPANIES).find(k=>top.toLowerCase().includes(COMPANIES[k].name.toLowerCase().replace(/[, ].*$/,"").toLowerCase()));
         company=key?COMPANIES[key]:null;
-        el.innerHTML=ownerBlock(top,w.chain,"Wikidata",w.url)+compHTML()+productHTML+foot;
+        el.innerHTML=trustCard(top)+ownerBlock(top,w.chain,"Wikidata",w.url)+compHTML()+productHTML+foot;
       } else { const n=document.getElementById("ownerLoading"); if(n) n.textContent=`We couldn't find who owns "${brand}".`; }
     }catch(e){ const n=document.getElementById("ownerLoading"); if(n) n.textContent="Couldn't look up the owner right now – check your connection."; }
   }
@@ -1847,7 +2092,7 @@ function clearHist(){
 }
 
 /* ================= FREE SCANS + UNLOCK ================= */
-const CFG=Object.assign({PAY_LINK:"",PRICE:"£3.99",FREE_SCANS:5,UNLOCK_HASH:""},window.FFS_CONFIG||{});
+const CFG=Object.assign({PAY_LINK:"",PRICE:"£1.99",FREE_SCANS:5,UNLOCK_HASH:""},window.FFS_CONFIG||{});
 let memUsed=[], memUnlocked=false;
 function usedCodes(){ try{ return JSON.parse(localStorage.getItem("ffs_used")||"[]"); }catch(e){ return memUsed; } }
 // Unlocks are tied to this device's ID. (v2: earlier test unlocks were reset.)
@@ -1912,7 +2157,10 @@ function showThanks(code){
 
 /* ================= NAV / UI ================= */
 const IN_FRAME = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
-function show(v){
+let CURVIEW="scan", SKIP_POP=false;
+function show(v,fromPop){
+  if(!fromPop&&v!=="loading"&&v!==CURVIEW){ try{ history.pushState({v},""); }catch(e){} }
+  CURVIEW=v;
   ["scan","loading","result","history","swaps","diet","about"].forEach(k=>document.getElementById("v-"+k).classList.toggle("hidden",k!==v));
   const navKey = v==="result"||v==="loading" ? null : v;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===navKey));
@@ -1920,11 +2168,20 @@ function show(v){
   if(v==="swaps") renderSwaps();
   if(v==="diet") renderDiet();
   if(v==="about") renderSettings();
-  if(v!=="result") closeSheet();
+  if(v!=="result") closeSheet(true);
   if(v!=="scan"&&v!=="loading"&&v!=="result") window.addMode=null;
   document.getElementById("addBanner").classList.toggle("hidden",!(v==="scan"&&window.addMode==="diet"));
   window.scrollTo(0,0);
 }
+window.addEventListener("popstate",e=>{
+  if(SKIP_POP){ SKIP_POP=false; return; }
+  const m=document.getElementById("detail");
+  if(m.classList.contains("on")){ m.classList.remove("on"); SHEET_OPEN=false; return; }
+  for(const id of ["paywall","thanks"]){ const x=document.getElementById(id); if(x&&x.classList.contains("on")){ x.classList.remove("on"); return; } }
+  const v=(e.state&&e.state.v)||"scan"; if(v!==CURVIEW) show(v==="loading"?"scan":v,true);
+});
+try{ history.replaceState({v:"scan"},""); }catch(e){}
+function toggleType(){ const c=document.getElementById("typeCard"); c.classList.toggle("hidden"); if(!c.classList.contains("hidden")) setTimeout(()=>document.getElementById("manual").focus(),50); }
 function scanMsg(t,isErr){ const m=document.getElementById("scanMsg"); m.textContent=t; m.classList.remove("hidden"); m.classList.toggle("err",!!isErr); }
 function hideMsg(){ document.getElementById("scanMsg").classList.add("hidden"); }
 
