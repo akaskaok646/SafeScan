@@ -238,6 +238,14 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>summary:a
 .seg button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:7px 2px;flex:1 1 0;min-width:0}.seg .ti{font-size:17px;line-height:1}
 .gtag{font-style:normal;font-size:10px;font-weight:800;background:var(--violet);color:#fff;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}.gsw{margin-top:10px}.gsw+.gsw{border-top:1px solid var(--line);padding-top:10px}.gsh{font-size:13px;color:var(--muted);margin-bottom:4px}.chip.on{background:var(--violet);color:#fff;border-color:transparent}
 .sublabel{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--lav);margin:6px 4px 10px}
+.why{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+.why summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;list-style:none}
+.why summary::-webkit-details-marker{display:none}
+.why summary::after{content:"›";font-size:22px;color:var(--lav);transition:transform .2s}
+.why[open] summary::after{transform:rotate(90deg)}
+.whyrow{margin-bottom:12px}.whyrow .note{margin-top:4px}
+.whycap{background:rgba(249,115,22,.14);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:4px 0 10px}
+.whytot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 .card.best{border-color:rgba(34,197,94,.45);background:linear-gradient(180deg,rgba(34,197,94,.10),rgba(255,255,255,.03))}
 details.more summary,details.fold summary{cursor:pointer;list-style:none}details.more summary::-webkit-details-marker,details.fold summary::-webkit-details-marker{display:none}
 details.more{margin-top:10px}details.more summary{color:var(--muted);font-size:14px;font-weight:700;padding:6px 0}
@@ -845,6 +853,7 @@ function renderResult(entry, fromHistory, backTo){
         <div class="facts">${keyFacts(r).map(([t,c])=>`<div class="fact"><i style="background:${c}"></i>${esc(t)}</div>`).join("")}</div>
       </div>
     </div>
+    ${whyScore(r)}
     ${r.type==="food"&&r.score!=null?`<button class="btn btn-soft sm" id="dietBtn" style="margin-top:14px" onclick="addToDiet()">${inDiet?"✓ In your diet – change":"＋ Add to my diet"}</button>`:""}
   </div>
   <div class="seg" role="tablist">${tabs.map(([k,l])=>{const i=l.indexOf(" ");return `<button class="${RTAB===k?"on":""}" onclick="setRTab('${k}')"><span class="ti">${l.slice(0,i)}</span>${l.slice(i+1)}</button>`}).join("")}</div>
@@ -869,14 +878,30 @@ function paneBest(r){
   if(r.score>=7.5) return `<div class="card best ok"><div class="label">✅ Good choice</div><p class="desc">This scores ${r.score}/10 – no swap needed.</p></div>`;
   return `<div class="card best"><div class="label">🔄 Better choice</div><div id="sw-${esc(r.entry.code)}" class="swlist" data-lim="1"></div></div>`;
 }
+// "Why this score?" – every point given or lost, in plain words, using the same numbers as analyse()
+function whyScore(r){
+  if(r.score==null) return "";
+  const n2=v=>+(+v).toFixed(2), food=!!r.parts, lose=food?{r:1.5,a:.75,y:.25}:{r:3,a:1.5,y:.5};
+  const tiers=[["r","High risk"],["a","Moderate"],["y","Limited"]].filter(([k])=>r.cnt[k]).map(([k,l])=>
+    `${l}, −${lose[k]} each: ${r.adds.filter(a=>a.d[1]===k).map(a=>esc(a.d[0])).join(", ")}`);
+  const adds=tiers.length?tiers.join("<br>"):r.adds.length?"Only low-risk additives, so nothing lost":"No additives listed";
+  const row=(l,v,m,why)=>`<div class="whyrow"><div class="bar"><span>${l}</span><div><i style="width:${Math.max(0,v/m*100)}%"></i></div><b>${n2(v)}/${m}</b></div><p class="note">${why}</p></div>`;
+  let rows,raw;
+  if(food){
+    raw=r.parts.nut+r.parts.add+r.parts.proc;
+    rows=row("Nutrition",r.parts.nut,6,r.estimated?"No Nutri-Score for this one, so it's estimated from the nutrition label":`Nutri-Score ${r.ns.toUpperCase()}`)
+      +row("Additives",r.parts.add,3,adds)
+      +row("Processing",r.parts.proc,1,r.nova?`NOVA ${r.nova}: ${["unprocessed or barely processed","a basic cooking ingredient","processed","ultra-processed"][r.nova-1]}`:"We don't know how processed it is, so it gets half marks");
+  } else {
+    raw=Math.max(0,10-.5*r.cnt.y-1.5*r.cnt.a-3*r.cnt.r);
+    rows=row(r.type==="petfood"?"Additives":"Ingredients",raw,10,`Starts at 10. ${adds}`);
+  }
+  const capped=raw>4.9&&r.score===4.9&&(r.cnt.r||(food&&(r.ns==="e"||r.drinkCap)));
+  const cap=capped?`<p class="whycap">It would have been ${n2(raw)}, but ${r.cnt.r?"any high-risk additive":r.drinkCap?"a drink with more than 5 g of sugar per 100 ml":"Nutri-Score E"} caps the score at 4.9.</p>`:"";
+  return `<details class="why"><summary>Why ${r.score} out of 10?</summary>${rows}${cap}<p class="whytot"><span>Total</span><b>${r.score}/10</b></p>${r.organic?`<p class="note">🌱 Organic. This doesn't change the score.</p>`:""}</details>`;
+}
 function paneHealth(r){
   return `<div class="card"><div class="label">📝 Overview</div><p class="desc">${overallText(r)}</p></div>
-  ${r.parts?`<div class="card"><div class="label">🧮 How the score adds up</div><div class="bars" style="margin-top:4px">
-      ${[["Nutrition",r.parts.nut,6],["Additives",r.parts.add,3],["Processing",r.parts.proc,1]].map(([l,v,m])=>`<div class="bar"><span>${l}</span><div><i style="width:${v/m*100}%"></i></div><b>${fmt(v)}/${m}</b></div>`).join("")}
-      ${(r.cnt.r||r.ns==="e"||r.drinkCap)?`<p class="note" style="margin-top:6px">Capped at 4.9 ${r.cnt.r?"because of a high-risk additive":"because of very poor nutrition"}.</p>`:""}
-      ${r.estimated?`<p class="note" style="margin-top:6px">Nutrition estimated – no Nutri-Score available.</p>`:""}
-      <div class="badges" style="margin-top:8px">${r.ns?`<span class="badge ns ns-${r.ns}">Nutri-Score ${r.ns.toUpperCase()}</span>`:""}${r.nova?`<span class="badge">NOVA ${r.nova}</span>`:""}${r.organic?`<span class="badge">🌱 Organic</span>`:""}</div>
-    </div></div>`:""}
   ${r.nut.length?`<div class="card"><div class="label">📊 Nutrition per 100 g${r.kcal!=null?` · ${Math.round(r.kcal)} kcal`:""}</div><p class="hint">Tap a nutrient for daily guidelines</p><div class="nut">
     ${r.nut.map(([k,v,u,l])=>{const m={low:["Low","var(--green)"],medium:["Medium","var(--amber)"],high:["High","var(--red)"],good:["High","var(--green)"],ok:["Some","var(--yellow)"],lowpos:["Low","var(--grey)"]}[l]||["",""];
       return `<div class="nrow tap" onclick="openNut('${k}')"><div>${k}</div><div style="color:var(--muted)">${(+v).toFixed(1).replace(/\.0$/,"")} ${u}</div><div class="lv" style="background:${m[1]}">${m[0]}</div></div>`}).join("")}
