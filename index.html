@@ -907,8 +907,39 @@ function paneHealth(r){
       return `<div class="nrow tap" onclick="openNut('${k}')"><div>${k}</div><div style="color:var(--muted)">${(+v).toFixed(1).replace(/\.0$/,"")} ${u}</div><div class="lv" style="background:${m[1]}">${m[0]}</div></div>`}).join("")}
   </div></div>`:""}`;
 }
+// natural nutrients in whole foods (shown in "The good stuff") – matched on the first 3 main ingredients
+const NATURAL=[
+ [/\bolive oil\b/i,"Olive oil","Rich in oleic acid (a heart-healthy fat) and natural antioxidants like polyphenols and vitamin E."],
+ [/\bolives?\b/i,"Olives","Natural antioxidants (polyphenols such as hydroxytyrosol) and vitamin E, plus heart-healthy oleic acid fat."],
+ [/\b(salmon|mackerel|sardines?|herring|trout|anchov(y|ies)|pilchards?)\b/i,"Oily fish","Omega-3 fats (EPA and DHA) for your heart and brain, plus vitamin D and protein."],
+ [/\bwalnuts?\b/i,"Walnuts","The richest nut for plant omega-3 (ALA), plus antioxidants and magnesium."],
+ [/\b(almonds?|cashews?|hazelnuts?|pistachios?|peanuts?|pecans?|brazil nuts?|mixed nuts|nuts)\b/i,"Nuts","Healthy unsaturated fats, vitamin E, magnesium and some protein."],
+ [/\b(chia|flax ?seeds?|linseeds?|pumpkin seeds?|sunflower seeds?)\b/i,"Seeds","Fibre, healthy fats and minerals like magnesium and zinc."],
+ [/\boats?\b/i,"Oats","Beta-glucan, a soluble fibre shown to lower LDL cholesterol, plus slow-release energy."],
+ [/\b(blueberr(y|ies)|raspberr(y|ies)|strawberr(y|ies)|blackberr(y|ies)|blackcurrants?|cherr(y|ies)|berries)\b/i,"Berries","Anthocyanins and vitamin C – natural antioxidants."],
+ [/\btomato(es)?\b/i,"Tomatoes","Lycopene, an antioxidant that's absorbed better when tomatoes are cooked."],
+ [/\b(spinach|kale|broccoli|cabbage|watercress)\b/i,"Leafy greens","Folate, vitamin K, vitamin C and iron."],
+ [/\b(lentils?|chickpeas?|beans|peas)\b/i,"Pulses","Plant protein, fibre and iron."],
+ [/\beggs?\b/i,"Eggs","Complete protein, vitamin B12 and some vitamin D."],
+ [/\b(milk|yogh?urt|kefir|skyr|cheese)\b/i,"Dairy","Calcium for bones and teeth, plus protein."],
+ [/\bbananas?\b/i,"Bananas","Potassium, which helps muscles and blood pressure."],
+ [/\bavocados?\b/i,"Avocado","Healthy monounsaturated fats, potassium and fibre."],
+ [/\b(cocoa|cacao)\b/i,"Cocoa","Flavanols, natural antioxidants – more in dark chocolate than milk chocolate."],
+ [/\bgreen tea\b/i,"Green tea","Catechins, natural antioxidants."],
+ [/\b(whole ?grain|wholemeal|whole ?wheat|brown rice|quinoa)\b/i,"Wholegrains","Fibre, B vitamins and minerals."]
+];
+function naturalGood(r){
+  // main ingredients only, skipping flavourings/seasonings (so cheese & onion crisps don't count as dairy)
+  const main=r.ings.slice(0,3).map(g=>g.text||"").filter(t=>!/season|flavou?r|powder|extract|aroma/i.test(t));
+  const txt=(r.ings.length?main:[r.p.product_name||""]).join(" | ");
+  const out=[];
+  for(const [re,name,why] of NATURAL){ if(out.length>=3) break; if(re.test(txt)&&!out.some(o=>o[0]===name)) out.push([name,why]); }
+  if(out.some(o=>o[0]==="Olive oil")) return out.filter(o=>o[0]!=="Olives");
+  return out;
+}
 function goodStuff(r){
   const out=[], seen=new Set();
+  naturalGood(r).forEach(([name,why])=>out.push(`<div class="item"><span class="dot" style="background:var(--green)"></span><div style="flex:1;min-width:0"><div class="t">${esc(name)}<em>natural</em></div><div class="s" style="-webkit-line-clamp:unset;display:block">${esc(why)}</div></div></div>`));
   r.ings.forEach((g,i)=>{ if(g.info&&g.info.rating==="g"&&g.info.good&&g.info.name!=="Water"&&!seen.has(g.info.name)){ seen.add(g.info.name); out.push(`<div class="item tap" onclick="openIng(${i})"><span class="dot" style="background:var(--green)"></span><div style="flex:1;min-width:0"><div class="t">${esc(g.info.name)}</div><div class="s" style="-webkit-line-clamp:unset;display:block">${esc(g.info.good)}</div></div><span class="chev">›</span></div>`); } });
   r.adds.forEach((a,i)=>{ if(ADD_GOOD[a.code]&&a.d[1]==="g") out.push(`<div class="item tap" onclick="openAdd(${i})"><span class="dot" style="background:var(--green)"></span><div style="flex:1;min-width:0"><div class="t">${esc(a.d[0])}<em>${a.code.toUpperCase()}</em></div><div class="s" style="-webkit-line-clamp:unset;display:block">${esc(ADD_GOOD[a.code])}</div></div><span class="chev">›</span></div>`); });
   const fib=r.p.nutriments&&+r.p.nutriments.fiber_100g, pro=r.p.nutriments&&+r.p.nutriments.proteins_100g;
@@ -1077,7 +1108,7 @@ const ADD_GOOD={
  e300:"It's vitamin C – also stops food going brown.",e301:"A form of vitamin C.",e302:"A form of vitamin C that also adds calcium.",
  e306:"Vitamin E – an antioxidant your body needs.",e307:"Vitamin E.",e308:"Vitamin E.",e309:"Vitamin E.",
  e322:"Lecithin – natural, usually from sunflower or soya, and a source of choline.",
- e330:"Citric acid – the same acid found naturally in lemons and oranges.",
+ e330:"Citric acid – the same acid found naturally in lemons and oranges. Also works as an antioxidant, stopping food going brown.",
  e341:"Calcium phosphate – adds calcium.",e392:"Natural antioxidant from rosemary – used instead of synthetic ones.",
  e406:"Agar – a natural fibre from seaweed, a vegan alternative to gelatine.",
  e410:"A natural fibre from carob seeds.",e412:"Guar gum – a soluble fibre from guar beans that can help keep blood sugar steadier.",
