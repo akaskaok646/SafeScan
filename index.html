@@ -595,8 +595,23 @@ const ADD = {
  e966:["Lactitol","y","Sweetener","Laxative effect in large amounts."],
  e967:["Xylitol","g","Sweetener","Laxative in large amounts; toxic to dogs."],
  e968:["Erythritol","y","Sweetener","Linked to blood clotting in a 2023 study (observational)."],
- e1520:["Propylene glycol","y","Humectant","Safe at permitted levels."]
+ e1520:["Propylene glycol","y","Humectant","Safe at permitted levels."],
+ e924:["Potassium bromate","r","Flour treatment","IARC Group 2B possible carcinogen (tumours in lab animals). Most should break down in baking, but some can be left. Not approved in UK or EU food; still allowed in the US."],
+ e443:["Brominated vegetable oil","r","Emulsifier","The US FDA withdrew its approval in 2024, saying it could no longer be reasonably certain it does no harm. Not approved in UK or EU food."],
+ e216:["Propylparaben","a","Preservative","Not approved in UK or EU food; still allowed in the US, where the FDA is reviewing it."],
+ e927:["Azodicarbonamide","a","Flour treatment","Whitens flour and strengthens dough. Not approved in UK or EU food; still allowed in the US, where the FDA started a new safety review in 2025."]
 };
+// Food-only entries: these are not judged this way in cosmetics.
+const FOOD_ONLY=new Set(["e924","e443","e216","e927"]);
+// Not permitted in UK/EU food, so barcode databases often leave them out of the additive tags: also read the ingredient text.
+function detectRestricted(text){
+  const t=String(text||"").toLowerCase().replace(/\b(unbromated|non-?bromated|(?:never|not|no|without|free (?:of|from))\s+(?:added\s+)?(?:potassium bromate|bromate[ds]?))\b/g," "), out=[];
+  if(/\bpotassium bromate\b|\bbromated\b[^,;]{0,30}\bflour\b/.test(t)) out.push("e924");
+  if(/\bbrominated (vegetable|soybean|soya|corn|cottonseed|olive)[a-z ]{0,12}oil\b/.test(t)) out.push("e443");
+  if(/\bpropyl ?paraben\b/.test(t)) out.push("e216");
+  if(/\bazodicarbonamide\b/.test(t)) out.push("e927");
+  return out;
+}
 function lookupAdd(tag){
   let code = tag.replace(/^[a-z]{2}:/,'').toLowerCase();
   if(ADD[code]) return {code, d:ADD[code]};
@@ -606,7 +621,7 @@ function lookupAdd(tag){
   if(sub && ADD[sub[1]]) return {code, d:ADD[sub[1]]};
   const n = parseInt(code.slice(1));
   if(n>=1400 && n<1500) return {code, d:["Modified starch","g","Thickener","Chemically adjusted starch – no concern."]};
-  return {code, d:[code.toUpperCase(),"y","Additive","Not individually reviewed here; approved for use in the UK/EU."]};
+  return {code, d:[code.toUpperCase(),"y","Additive","Not reviewed in this app yet, so treat this as unknown rather than safe or unsafe."]};
 }
 
 const SKIP_NAME=new Set(["e290","e570","e938","e941","e948","e422","e460"]);
@@ -616,7 +631,7 @@ function detectAdditives(text){
   const found=new Set();
   (text.match(/\bE ?-?\d{3,4}[a-f]?\b/gi)||[]).forEach(m=>found.add("e"+m.replace(/[^0-9a-f]/gi,"").toLowerCase().replace(/^e/,"")));
   for(const [code,d] of Object.entries(ADD)){
-    if(SKIP_NAME.has(code)) continue;
+    if(SKIP_NAME.has(code)||FOOD_ONLY.has(code)) continue;
     const key=d[0].toLowerCase().replace(/\s*\(.*\)/,"").replace(/s$/,"");
     if(key.length>4 && t.includes(" "+key)) found.add(code);
   }
@@ -699,7 +714,8 @@ function analyse(entry){
   const p = entry.product, type = entry.product_type||"food";
   let tags=(p.additives_tags||[]).map(t=>t.replace(/^[a-z]{2}:/,'').toLowerCase());
   if(!tags.length && p.ingredients_text) tags=detectAdditives(p.ingredients_text);
-  const adds = [...new Set(tags)].map(t=>{ const a=lookupAdd(t); a.d=[...a.d]; a.exp=exposure(a.code,p); if(a.exp&&a.exp.pct>=50&&a.d[1]!=="r"){ a.base=a.d[1]; a.d[1]=UP[a.d[1]]; a.bumped=true; } return a; });
+  if(type==="food"){ const have=new Set(tags.map(t=>t.replace(/(\d+)[a-z]*$/,'$1'))); detectRestricted(p.ingredients_text).forEach(c=>{ if(!have.has(c)) tags.push(c); }); }
+  const adds = [...new Set(tags)].map(t=>{ const a=lookupAdd(t); a.d=[...a.d]; if(type!=="food"&&FOOD_ONLY.has(a.code.replace(/(\d+)[a-z]*$/,'$1'))) a.d=[a.d[0],"y","Ingredient","Not reviewed here for non-food products."]; a.exp=exposure(a.code,p); if(a.exp&&a.exp.pct>=50&&a.d[1]!=="r"){ a.base=a.d[1]; a.d[1]=UP[a.d[1]]; a.bumped=true; } return a; });
   const cnt = {g:0,y:0,a:0,r:0}; adds.forEach(a=>cnt[a.d[1]]++);
   const ns = (p.nutriscore_grade||p.nutrition_grades||"").toLowerCase();
   const nova = parseInt(p.nova_group)||null;
@@ -1697,7 +1713,11 @@ const REG={
  e133:{world:"US asked makers to drop it by end-2026","united-states":"US: FDA asked makers to phase it out by end-2026 (voluntary)"},
  e132:{world:"US asked makers to drop it by end-2026","united-states":"US: FDA asked makers to phase it out by end-2026 (voluntary)"},
  e127:{world:"US: approval revoked in 2025 (food deadline Jan 2027)"},
- e171:{world:"Banned in EU food since 2022 · still allowed in the UK & US"}
+ e171:{world:"Banned in EU food since 2022 · still allowed in the UK & US"},
+ e924:{world:"Not approved in UK or EU food · still allowed in the US"},
+ e443:{world:"Not approved in UK or EU food · US approval withdrawn in 2024"},
+ e216:{world:"Not approved in UK or EU food · still allowed in the US"},
+ e927:{world:"Not approved in UK or EU food · still allowed in the US"}
 };
 const SRC={
  plastic:["Science Advances, 2024 (brand audits in 84 countries)","https://www.eurekalert.org/news-releases/1041805"],
